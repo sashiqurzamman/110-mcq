@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CBT&A Assessor MCQ Exam</title>
+<style>
+:root{
+  --ink:#11151c; --paper:#f6f3ec; --card:#ffffff; --line:#dcd5c6;
+  --accent:#0e6e55; --accent2:#b3552f; --wrong:#a23b2e; --right:#1c7a4f;
+  --muted:#6b6457;
+  --serif:'Georgia','Iowan Old Style',serif;
+  --mono:'IBM Plex Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  padding:24px 16px 80px;
+}
+.wrap{max-width:760px;margin:0 auto;}
+header{
+  border-bottom:3px solid var(--ink); padding-bottom:14px; margin-bottom:18px;
+  display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;
+}
+h1{
+  font-family:var(--serif); font-size:1.6rem; margin:0; letter-spacing:.3px;
+}
+.eyebrow{
+  font-family:var(--mono); font-size:.7rem; letter-spacing:.12em; color:var(--accent2);
+  text-transform:uppercase; margin-bottom:4px;
+}
+.scorebox{
+  font-family:var(--mono); font-size:.85rem; background:var(--ink); color:var(--paper);
+  padding:6px 12px; border-radius:3px; white-space:nowrap;
+}
+#progressTrack{
+  height:6px; background:#e3ddcc; border-radius:3px; overflow:hidden; margin-bottom:24px;
+}
+#progressFill{height:100%; background:var(--accent); width:0%; transition:width .25s ease;}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:6px;
+  padding:22px 22px 18px; margin-bottom:18px; box-shadow:0 1px 0 rgba(0,0,0,.03);
+}
+.qnum{
+  font-family:var(--mono); font-size:.75rem; color:var(--muted); margin-bottom:6px;
+}
+.qtext{font-size:1.05rem; line-height:1.45; margin:0 0 16px; font-weight:600;}
+.opt{
+  display:flex; align-items:flex-start; gap:10px;
+  border:1px solid var(--line); border-radius:4px; padding:10px 12px;
+  margin-bottom:8px; cursor:pointer; background:#fdfcf9;
+  transition:background .15s, border-color .15s;
+  font-size:.95rem; line-height:1.4;
+}
+.opt:hover:not(.locked){border-color:var(--accent); background:#f0f7f3;}
+.opt .letter{
+  font-family:var(--mono); font-weight:700; color:var(--accent2);
+  flex-shrink:0; width:1.3em;
+}
+.opt.correct{background:#e6f3eb; border-color:var(--right); }
+.opt.correct .letter{color:var(--right);}
+.opt.incorrect{background:#f6e8e5; border-color:var(--wrong);}
+.opt.incorrect .letter{color:var(--wrong);}
+.opt.locked{cursor:default;}
+.feedback{
+  margin-top:10px; font-family:var(--mono); font-size:.82rem;
+  padding:8px 10px; border-radius:4px; display:none;
+}
+.feedback.show{display:block;}
+.feedback.right{background:#e6f3eb; color:var(--right); border:1px solid var(--right);}
+.feedback.wrong{background:#f6e8e5; color:var(--wrong); border:1px solid var(--wrong);}
+footer.sumcard{
+  background:var(--ink); color:var(--paper); border-radius:6px; padding:26px 22px;
+  text-align:center; margin-top:30px; display:none;
+}
+footer.sumcard.show{display:block;}
+footer.sumcard h2{font-family:var(--serif); margin:0 0 8px;}
+footer.sumcard .big{font-size:2.4rem; font-family:var(--mono); color:#9fe3c4;}
+.restart{
+  margin-top:14px; background:var(--accent2); color:#fff; border:none;
+  padding:10px 20px; border-radius:4px; font-size:.9rem; cursor:pointer;
+  font-family:Arial,sans-serif;
+}
+.restart:hover{background:#8e431f;}
+#jump{
+  position:fixed; bottom:16px; right:16px; background:var(--ink); color:var(--paper);
+  font-family:var(--mono); font-size:.75rem; padding:8px 12px; border-radius:20px;
+  opacity:.85;
+}
+@media (max-width:480px){
+  h1{font-size:1.25rem;}
+  .card{padding:16px 14px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Bangladesh NSDA · Assessor Skill Set</div>
+    <h1>CBT&amp;A MCQ Exam — 110 Questions</h1>
+  </div>
+  <div class="scorebox" id="scorebox">0 / 0 answered · 0 correct</div>
+</header>
+<div id="progressTrack"><div id="progressFill"></div></div>
+<div id="quiz"></div>
+<footer class="sumcard" id="summary">
+  <h2>Exam complete</h2>
+  <div class="big" id="finalScore">0 / 110</div>
+  <p id="finalPct" style="font-family:var(--mono);margin-top:6px;color:#cfd6cc;"></p>
+  <button class="restart" id="restartBtn">Retake exam</button>
+</footer>
+</div>
+<div id="jump"></div>
+
+<script>
+const QUESTIONS = [{"q": "Who typically sponsors structured apprenticeship training programs?", "o": ["Government agencies", "Training institutions", "Employers, employer associations", "Apprentices themselves"], "a": 2}, {"q": "As an assessor, you must explain the 6 points in the Agreement sheet. Which statement about 'project-based assessment' is TRUE?", "o": ["It focuses on real-world applications by evaluating competency through specific projects/tasks/job", "It is based on memorization of facts and figures", "Assessment instrument and procedures (instruction)", "It is related to STEP, SEIP, ASSET, HRDF and other projects in our country"], "a": 0}, {"q": "Which best characterizes Contingency Management Skills?", "o": ["Following instructions and communicating with others", "Adapting to different work environments", "Dealing with imperfections and unknowns in routines", "Integrating a number of potentially different tasks"], "a": 2}, {"q": "Which is NOT an alignment option for paragraphs in MS Word?", "o": ["Distribute", "Center", "Justify", "Align Left"], "a": 0}, {"q": "Which statement about underpinning knowledge is TRUE?", "o": ["It is only important for managerial roles", "It can be assessed through written tests or oral questioning", "It is less important than practical skills", "It is a prerequisite knowledge for learning the competency"], "a": 1}, {"q": "What is a recommended tool for identifying tools, equipment and material requirements in assessment?", "o": ["Assessment schedule", "Assessment plan", "Assessment resources checklist", "Assessment feedback form for tools, equipment and material"], "a": 2}, {"q": "Which is NOT a trait of Competency-Based Assessment?", "o": ["Emphasis on work activities required by the industry", "Multiple forms of evidence used to make assessment decision", "Passing criteria are based on marking scales", "The assessment is individual, there is no comparison among others"], "a": 2}, {"q": "Which 'principle of assessment' allows for assessment either on or off-the-job at mutually convenient times and situations?", "o": ["Flexibility", "Fairness", "Reliability", "Validity"], "a": 0}, {"q": "Which is an acceptable reason for an assessor to adjust for a candidate?", "o": ["The candidate has performance anxiety", "The candidate had a mental block", "Assessor has to answer the question from the answer sheet", "The candidate has difficulty understanding English"], "a": 0}, {"q": "In the context of control risk, what is the general principle guiding the selection of controls in a training environment?", "o": ["Hierarchy of risk management", "Hierarchy of controls", "Hierarchy of safety protocols", "Hierarchy of hazard identification"], "a": 1}, {"q": "Which best demonstrates task skills competency for an electrician?", "o": ["Installing electrical wiring in a newly constructed building", "Managing inventory in an electrical supply store", "Drafting blueprint for residential construction projects", "Answering customer inquiries at an electrical repair shop"], "a": 0}, {"q": "Which tool allows you to map every element and performance criteria against appropriate assessment methods?", "o": ["Agreement Sheet", "Self-assessment checklist", "Assessment Planning Matrix", "Competency Standard (CS)"], "a": 2}, {"q": "Which is considered indirect evidence in competency assessment?", "o": ["Oral questions of the candidate", "Demonstration by the candidate", "Reviews of previous work performed", "Observations by the assessor"], "a": 2}, {"q": "How can you access the Redo/Repeat command in Microsoft Word?", "o": ["Ctrl + Y", "Ctrl + E", "Ctrl + R", "Ctrl + Redo"], "a": 0}, {"q": "What is the purpose of providing constructive feedback to candidates?", "o": ["To validate candidate's improvement area", "To make impartial judgment to improve decision making", "To help candidates understand their strengths and areas for improvement", "To help candidates demonstrate effective performance"], "a": 2}, {"q": "What is a recommended tool for identifying tools, equipment and materials in assessment?", "o": ["Assessment schedule", "Assessment plan", "Assessment Resources Checklist", "Assessment feedback form for tools, equipment and material"], "a": 2}, {"q": "Which best exemplifies failing to observe a common error in assessment?", "o": ["Providing detailed feedback to help candidates", "Making judgments based on dress causing bias", "Sitting on the fence, common with rating scales", "Missing critical points or cues due to inexperience or lack of preparation"], "a": 3}, {"q": "Which best describes reliability in assessment?", "o": ["Ensures assessments measure what they intend to consistently over time", "Guarantees assessments are fair and unbiased for all candidates", "Focuses on flexibility of methods to accommodate learning styles", "Ensures assessments are valid and aligned with training objectives"], "a": 0}, {"q": "What is the purpose of informing candidates about the assessment process?", "o": ["To ensure candidates about assessment decisions", "To create candidates' flexible roles and responsibilities", "To ensure candidates understand their roles and responsibilities", "To prevent candidates from asking questions"], "a": 2}, {"q": "What type of hazard is characterized by unsafe machines and environmental conditions?", "o": ["Biological Hazards", "Chemical Hazards", "Ergonomic Hazards", "Physical Hazards"], "a": 3}, {"q": "Why is it important to develop a delivery plan with adult learning principles in mind?", "o": ["To ensure compliance with regulations", "To make the training more enjoyable", "To address various learning styles and needs", "To reduce training costs"], "a": 2}, {"q": "Which is an example of an ergonomic hazard?", "o": ["Poor lighting", "Blood", "Constant noise", "Unguarded machine parts"], "a": 0}, {"q": "What does the assessment tool include?", "o": ["Only the assessment instrument (questions or activity)", "Only the procedures (instruction)", "Assessment instrument and procedures (instruction)", "Decision-making rules for the participant"], "a": 2}, {"q": "When is formative assessment typically conducted?", "o": ["At the beginning of training", "Throughout the training period", "At the end of training", "After competency has been achieved"], "a": 1}, {"q": "What is the main feature of the National Skills Development Policy focusing on ensuring quality of training and assessment?", "o": ["National Technical and Vocational Qualification Framework (NTVQF)", "Competency Based Training and Assessment (CBT&A)", "Quality Assurance System (QAS)", "Strengthened role of Industry Sectors in Skills Development"], "a": 2}, {"q": "What is the purpose of a session outcome in a session plan?", "o": ["To summarize the session content by the end", "To evaluate the trainer's performance by the end", "To guide what learners should achieve by the end", "To outline the session schedule"], "a": 2}, {"q": "Which aspect of SMART goals ensures objectives are clear and unambiguous?", "o": ["Measurable", "Achievable", "Specific", "Relevant/Realistic"], "a": 2}, {"q": "How does RPL contribute to creating a learning culture?", "o": ["By devaluing workplace learning", "By discouraging further education", "By recognizing and valuing workplace learning", "By increasing vocational education costs"], "a": 2}, {"q": "Which ribbon tab in PowerPoint contains options for inserting shapes, images, and charts?", "o": ["Home", "Insert", "Design", "View"], "a": 1}, {"q": "What does the evidence guide in a competency standard provide guidance on?", "o": ["Accreditation requirements for the units of competency", "Range of variables and conditions for the evidence", "Required evidence of competency", "National qualifications of BNCF"], "a": 2}, {"q": "How can you add animations to slide-in objects in PowerPoint?", "o": ["Select the object and choose an animation from the 'Animations' tab", "Right-click the object and select 'Insert Animation'", "Go to the 'Design' tab and select 'Add Animation'", "Use the 'File' tab and select New Animation"], "a": 0}, {"q": "What is included in an apprenticeship contract?", "o": ["The list of theoretical topics to be studied", "The wages the apprentice will receive", "The number of apprentices the employer can hire", "The government subsidy for the apprenticeship program"], "a": 1}, {"q": "What do administrative controls include in the context of control risk?", "o": ["Safe work procedures, information", "Job rotation and ventilation", "Removing the risk entirely", "Enclosing or isolating the hazard"], "a": 0}, {"q": "Which statement about 'project-based assessment' is TRUE?", "o": ["It focuses on real-world application by evaluating competency through specific projects, tasks or job", "It is based on memorization of facts and figures", "Assessment instrument and procedures (instruction)", "It is related to STEP, SEIP, ASSET, NHRDF and other projects"], "a": 0}, {"q": "Why is underpinning knowledge important in a competency standard?", "o": ["It determines the salary of the employee", "It defines the length of the training program", "It ensures employees understand the concepts behind the tasks they perform", "It is used to assess the physical abilities of the worker"], "a": 2}, {"q": "What is emphasized in the cognitive domain of learning?", "o": ["Physical movement", "Recall of facts and recognition of concepts", "Emotional attitudes", "Coordination and motor skills"], "a": 1}, {"q": "Which verb should you avoid when developing a learning outcome?", "o": ["Drive", "Load", "Explain", "Understand"], "a": 3}, {"q": "Which aspect of SMART goals ensures objectives are clear and unambiguous?", "o": ["Measurable", "Achievable", "Specific", "Relevant/Realistic"], "a": 2}, {"q": "'Appropriate assistance is provided in the event of workplace emergency in accordance with established organization protocol.' Which dimension of competency does this exhibit?", "o": ["Task skills", "Task Management Skills", "Contingency Management Skills", "Job role Environment skills"], "a": 2}, {"q": "What is a key characteristic of the Visual learning preference?", "o": ["Use of charts and graphs", "Learning through hearing information", "Emphasis on reading and writing", "Learning through experience and practice"], "a": 0}, {"q": "Which is the recommended instrument to check whether candidates are ready for formal assessment?", "o": ["Observation checklist", "Self-assessment sheet", "Assessment resources checklist", "Assessment plan"], "a": 1}, {"q": "'You must make the trainee aware of his right and how to access it if necessary.' This is related to:", "o": ["Inclusivity", "Appeal process", "Assessment decision", "Reasonable adjustment"], "a": 1}, {"q": "'Follow workplace safety procedures and report hazards to supervisors.' Which dimension of competency does this demonstrate?", "o": ["Task Skills", "Task Management Skills", "Contingency Management Skills", "Job/Role Environment Skills"], "a": 3}, {"q": "Which tab contains the option to add or remove borders for a table?", "o": ["Table Home", "Insert Table", "Table Design", "Table remove"], "a": 2}, {"q": "In this assessment method, the candidate is asked to perform a task under actual/simulated conditions, which may end with a product.", "o": ["On the Job Observation", "Demonstration", "Role Play", "Oral Questioning"], "a": 1}, {"q": "Formative assessment is primarily conducted for which purpose?", "o": ["Providing ongoing feedback during training", "Recognizing existing skills", "Determining competency at the end of training", "Assisting and supporting learning in formal settings"], "a": 0}, {"q": "Physical hazards typically involve materials that are:", "o": ["Flammable, explosive, or poisonous", "Blood", "Related to poorly designed workplaces", "Associated with unsafe machines"], "a": 3}, {"q": "What is the purpose of providing a supportive environment before commencing assessment?", "o": ["Training, welcoming and establishing rapport with the candidate", "To increase the candidate's understanding of competency standards", "Impose unjustifiable hardship on the assessment center", "To increase the skills, knowledge and attitude of the candidate"], "a": 0}, {"q": "What does the 'Evidence Guide' provide guidance on?", "o": ["The underpinning knowledge, skills and attitude required to collect evidence", "The knowledge, skills, and attitude required to demonstrate competence", "The required tools for achieving full competency in the unit", "The standards of the whole assessment process"], "a": 1}, {"q": "Which is NOT a benefit of effective assessment recording and reporting?", "o": ["Providing proof of the candidate's competence", "Serving as a basis for feedback", "Conveying information on the assessment outcome to the assessor", "Supporting the issuance of the certificate of competence"], "a": 2}, {"q": "Filling out the CARS of a candidate not competent in a combined written test. For issuance of NC/SCOA, which would you tick?", "o": ["Tick marks in NC", "Tick marks in SOA", "Do not tick any", "Tick marks in both SOA and NC"], "a": 1}, {"q": "Who signs the self-assessment sheet in Competency-Based Assessment?", "o": ["Only Candidate", "Only Assessor", "Candidate and assessor both", "Candidate, assessor and supervisor"], "a": 2}, {"q": "'Respond effectively to sudden changes in customer requirements.' Which dimension of competency does this reflect?", "o": ["Task Skills", "Task Management Skills", "Contingency Management Skills", "Job/Role Environment Skills"], "a": 2}, {"q": "What happens when you click 'Split Table' under the Layout tab?", "o": ["A new row is inserted", "All cells are merged", "The selected table is divided into two tables", "The table is resized to fit the content"], "a": 2}, {"q": "In this assessment method, the candidate performs the task at the job site while the assessor observes using a prepared observation checklist.", "o": ["On the Job Observation", "Demonstration", "Role Play", "Oral Questioning"], "a": 0}, {"q": "Summative assessment is primarily conducted for which purpose?", "o": ["Providing ongoing feedback during training", "Recognizing existing skills", "Determining competency at the end of training", "Assisting and supporting learning"], "a": 2}, {"q": "Chemical hazards typically involve materials that are:", "o": ["Flammable, explosive, or poisonous", "Blood", "Related to poorly designed workplaces", "Associated with unsafe machines"], "a": 0}, {"q": "What is the purpose of providing a supportive environment before commencing assessment?", "o": ["To increase skills, knowledge and attitude of candidates", "To ensure the candidate is relaxed and comfortable", "To impose unjustifiable hardship on the assessment center", "To increase the candidate's understanding of competency standards"], "a": 1}, {"q": "Which is a component of curriculum documents?", "o": ["Element", "Performance criteria", "Assessment criteria", "Accreditation requirements"], "a": 1}, {"q": "What does RPL assessment recognize?", "o": ["Only recent learning experiences", "Only formal training programs", "Skills and knowledge regardless of when or where they were acquired", "Only learning that occurs in the classroom"], "a": 2}, {"q": "Which BEST describes the role of range of variables in a competency standard?", "o": ["It specifies the different contexts in which the competency might be applied", "It outlines the required knowledge and skills for the competency", "It defines the assessment methods used to evaluate competency", "It describes the qualifications and experience needed to achieve competency"], "a": 0}, {"q": "Which is the MOST significant advantage of using a holistic assessment approach?", "o": ["It simplifies assessment by focusing on individual skills in isolation", "It allows evaluation of complex skills and interrelationships in realistic contexts", "It reduces the need for detailed performance criteria", "It primarily assesses theoretical knowledge rather than practical application"], "a": 1}, {"q": "Which BEST describes the principle of authenticity in assessment?", "o": ["The evidence presented accurately reflects the candidate's own work and abilities", "The assessment tasks mirror real-world situations and industry standards", "The assessment methods are consistently applied across all candidates", "The evidence is current and relevant to the competency being assessed"], "a": 0}, {"q": "What is the purpose of the 'Merge Cells' feature in a table?", "o": ["To create a new table", "To merge multiple cells into a single cell", "To split a table into two or more tables", "To delete a cell"], "a": 1}, {"q": "Which is a principle of effective feedback in CBA?", "o": ["Delaying feedback to build suspense", "Focusing on weakness of the candidate's performance", "Providing feedback immediately after assessment", "Giving feedback as soon as requested by the candidate"], "a": 2}, {"q": "Which document is used by candidates to organize evidence for assessment?", "o": ["Checklist", "Questionnaire", "Portfolio", "Observation checklist"], "a": 2}, {"q": "Which is an example of a physical hazard in the workplace?", "o": ["Exposure to mold", "Contact with cleaning chemicals", "Loud noise", "Repetitive keyboard use"], "a": 2}, {"q": "Which assessment method is most appropriate for 'Appropriate actions are taken to modify product as needed'?", "o": ["Observation of demonstration", "Oral", "Portfolio", "Observation oral"], "a": 0}, {"q": "Which is provided in a curriculum document within a competency-based training system?", "o": ["The name and number of the module/unit of competency", "Summary of industry competency standards", "Nominal delivery hours", "Both a and c"], "a": 3}, {"q": "What does the 'accreditation requirements' section of an industry competency standard set out?", "o": ["The organization's quality assurance processes for the unit", "The assessment guidelines required to complete a unit", "Information relevant to gaining national accreditation for the unit", "The quality indicators for the unit"], "a": 2}, {"q": "If a machine is not working during a task, which competency is most relevant?", "o": ["Task Skills", "Task Management Skills", "Contingency Management Skills", "Job/Role Environment Skills"], "a": 2}, {"q": "Holistic assessment design primarily:", "o": ["Focuses on technical skills for effective judgment", "Integrates multiple competencies in a single assessment", "Excludes problem-solving skills but real-world tasks", "Focuses on knowledge for better understanding of practical skill"], "a": 1}, {"q": "A chef is asked to prepare a dish in front of an assessor to verify their cooking skills. Why?", "o": ["To ensure authenticity of evidence", "To ensure validity of evidence", "To ensure sufficiency of evidence", "To ensure currency of evidence"], "a": 1}, {"q": "What does the 'Page Layout' tab allow you to adjust?", "o": ["Inserting hyperlinks", "Text color", "Fonts and paragraphs", "Margins, orientation, and size"], "a": 3}, {"q": "Who develops the assessment plan?", "o": ["Assessment designer", "Assessment coordinator approved by NSDA", "Course Design expert approved by NSDA", "Qualification Designer at NSDA conference room"], "a": 1}, {"q": "Which document is used by an assessor to record candidates' performance of real tasks?", "o": ["Self-assessment checklist of real tasks", "Portfolio", "Questionnaire for real task by candidates", "Observation checklist"], "a": 3}, {"q": "Heavy workloads, threats and harassment are examples of:", "o": ["Biological hazards", "Psychosocial Hazards", "Ergonomic hazards", "Physical hazards"], "a": 1}, {"q": "Which assessment method is most appropriate for 'Warranty terms and service agreements are explained to customers for future support and claim eligibility'?", "o": ["Written test", "Observation of demonstration", "Portfolio", "Observation"], "a": 1}, {"q": "Which is provided in a curriculum document within a competency-based training system?", "o": ["Evidence guides", "Performance criteria", "Assessment criteria", "Range of variable"], "a": 1}, {"q": "Which is a primary responsibility of an employer regarding workplace safety?", "o": ["Make sure workers follow the law and company's safety rules", "Establishing a health and safety policy and program", "Obey the law and report hazards", "Make sure workers use safety equipment properly"], "a": 1}, {"q": "How does RPL contribute to creating a learning culture?", "o": ["By devaluing workplace learning", "By discouraging further education", "By recognizing and valuing workplace learning", "By increasing vocational education costs"], "a": 2}, {"q": "What should trainees be made aware of regarding assessment decisions?", "o": ["How to appeal against assessment decisions", "How an assessor records assessment decisions", "The weather forecast for the assessment day", "How to provide feedback of assessment result"], "a": 0}, {"q": "Which best characterizes contingency management skills?", "o": ["Dealing with unexpected challenges and irregularities", "Adapting to different work environments", "Following instructions and communicating with others", "Integrating a number of potentially different tasks"], "a": 0}, {"q": "What key can you press to add a new row at the end of a table?", "o": ["Alt", "Tab", "Shift", "Ctrl"], "a": 1}, {"q": "Which statement about underpinning knowledge is TRUE?", "o": ["It is only important for managerial roles", "It can be assessed through written tests or oral questioning", "It is less important than practical skills", "It is prerequisite knowledge for learning the competency"], "a": 1}, {"q": "What is a recommended tool for identifying tools, equipment and materials requirements in assessment?", "o": ["Assessment schedule", "Assessment plan", "Assessment resources checklist", "Assessment feedback form for tools, equipment and material"], "a": 2}, {"q": "Which is NOT a trait of Competency Based Assessment?", "o": ["Emphasis on work activities required by the industry", "Multiple forms of evidence used to make assessment decision", "Passing criteria are based on marking scales", "The assessment is individual, there is no comparison among others"], "a": 2}, {"q": "Which principle of assessment allows for assessment either on or off-the-job at mutually convenient times and situations?", "o": ["Flexibility", "Fairness", "Reliability", "Validity"], "a": 0}, {"q": "Which is NOT an example of a reasonable adjustment?", "o": ["Provision of personal support services like a reader or interpreter", "Adjustments to the physical environment or venue", "Limiting the time allowed for the assessment", "Use of adaptive technology or special equipment"], "a": 2}, {"q": "In the context of control risk, what is the general principle that guides the selection of controls in a learning environment?", "o": ["Hierarchy of the risk assessment", "Hierarchy of the Controls", "Hierarchy of the Hazard identification", "Hierarchy of Safety protocols"], "a": 1}, {"q": "In BNQF what is the level of 'Highly Skilled Worker'?", "o": ["Level 3", "Level 4", "Level 5", "Level 6"], "a": 2}, {"q": "These are usually found in the critical aspects of evidence, performance criteria and underpinning skills/knowledge.", "o": ["Assessment Criteria", "Contingency skills", "Knowledge skill", "Range of variable"], "a": 0}, {"q": "'Legislation such as Occupational Safety and Health' is the type of information included in:", "o": ["Critical aspect of competency", "Accreditation requirements", "Range statement", "Performance criteria"], "a": 1}, {"q": "Which one is NOT a key feature of competency?", "o": ["Being able to do the job", "Knowing how and why things are done", "Knowing the right approach to do a job properly and safely", "In the context of assessment"], "a": 3}, {"q": "'Problem Solving' is the type of...", "o": ["Generic competency", "Sector Specific competency", "Occupation Specific competency", "Elective Competency"], "a": 0}, {"q": "People who work with animals, animal products or animal wastes have a greater risk of infection. This relates to:", "o": ["Chemical Hazards", "Physical Hazards", "Biological Hazards", "Ergonomics Hazards"], "a": 2}, {"q": "Which feature is usually used to create a document like a newspaper?", "o": ["Bullets & numbering", "Tables", "Columns", "Tab stops"], "a": 2}, {"q": "Which is NOT a component of Competency standards?", "o": ["Elements of competency", "Performance criteria", "Skills and knowledge requirement for the unit", "Contingency management skills"], "a": 3}, {"q": "What are the key points of task management skill?", "o": ["Respond to irregularities and breakdowns", "Appear in the range statements", "Managing multiple tasks at the same time", "Competencies and underpinning skills and knowledge"], "a": 2}, {"q": "Which of the following is NOT a function of NSDA?", "o": ["Establishment of sector-wise skills data bank", "Strengthen skills linkage", "Provide skills training for creating skilled human resource", "Monitor all projects related to skills development"], "a": 3}, {"q": "How does RPL contribute to creating a learning culture?", "o": ["By devaluing workplace learning", "By discouraging further education", "By recognizing and valuing workplace learning", "By increasing vocational education costs"], "a": 2}, {"q": "What should trainees be made aware of regarding assessment decisions?", "o": ["How to appeal against assessment decisions", "How an assessor records assessment decisions", "The weather forecast for the assessment day", "How to provide feedback of assessment result"], "a": 0}, {"q": "Which best characterizes contingency management skills?", "o": ["Dealing with unexpected challenges and irregularities", "Adapting to different work environments", "Following instructions and communicating with others", "Integrating a number of potentially different tasks"], "a": 0}, {"q": "What key can you press to add a new row at the end of a table?", "o": ["Alt", "Tab", "Shift", "Ctrl"], "a": 1}, {"q": "Which statement about underpinning knowledge is TRUE?", "o": ["It is only important for managerial roles", "It can be assessed through written tests or oral questioning", "It is less important than practical skills", "It is prerequisite knowledge for learning the competency"], "a": 1}, {"q": "What is a recommended tool for identifying tools, equipment and materials requirements in assessment?", "o": ["Assessment schedule", "Assessment plan", "Assessment resources checklist", "Assessment feedback form for tools, equipment and material"], "a": 2}, {"q": "Which is NOT a trait of Competency Based Assessment?", "o": ["Emphasis on work activities required by the industry", "Multiple forms of evidence used to make assessment decision", "Passing criteria are based on marking scales", "The assessment is individual, there is no comparison among others"], "a": 2}, {"q": "Which principle of assessment allows for assessment either on or off-the-job at mutually convenient times and situations?", "o": ["Flexibility", "Fairness", "Reliability", "Validity"], "a": 0}, {"q": "Which is NOT an example of a reasonable adjustment?", "o": ["Provision of personal support services like a reader or interpreter", "Adjustments to the physical environment or venue", "Limiting the time allowed for the assessment", "Use of adaptive technology or special equipment"], "a": 2}, {"q": "In the context of control risk, what is the general principle that guides the selection of controls in a learning environment?", "o": ["Hierarchy of the risk assessment", "Hierarchy of the Controls", "Hierarchy of the Hazard identification", "Hierarchy of Safety protocols"], "a": 1}];
+const letters = ['A','B','C','D'];
+let answered = 0, correct = 0;
+const total = QUESTIONS.length;
+
+function render(){
+  const quizEl = document.getElementById('quiz');
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'q'+qi;
+
+    const num = document.createElement('div');
+    num.className = 'qnum';
+    num.textContent = 'Question ' + (qi+1) + ' of ' + total;
+    card.appendChild(num);
+
+    const qt = document.createElement('p');
+    qt.className = 'qtext';
+    qt.textContent = item.q;
+    card.appendChild(qt);
+
+    item.o.forEach((optText, oi) => {
+      const opt = document.createElement('div');
+      opt.className = 'opt';
+      opt.innerHTML = '<span class="letter">'+letters[oi]+'</span><span>'+optText+'</span>';
+      opt.addEventListener('click', () => selectAnswer(qi, oi, card));
+      card.appendChild(opt);
+    });
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.id = 'fb'+qi;
+    card.appendChild(fb);
+
+    quizEl.appendChild(card);
+  });
+}
+
+function selectAnswer(qi, oi, card){
+  if(card.dataset.locked) return;
+  card.dataset.locked = "1";
+  answered++;
+  const correctIdx = QUESTIONS[qi].a;
+  const opts = card.querySelectorAll('.opt');
+  opts.forEach((o,i)=>{
+    o.classList.add('locked');
+    if(i===correctIdx) o.classList.add('correct');
+    if(i===oi && oi!==correctIdx) o.classList.add('incorrect');
+  });
+  const fb = document.getElementById('fb'+qi);
+  fb.classList.add('show');
+  if(oi===correctIdx){
+    correct++;
+    fb.classList.add('right');
+    fb.textContent = '✓ Correct — ' + letters[correctIdx] + ' is right.';
+  } else {
+    fb.classList.add('wrong');
+    fb.textContent = '✗ Incorrect — correct answer is ' + letters[correctIdx] + ': ' + QUESTIONS[qi].o[correctIdx];
+  }
+  updateScore();
+}
+
+function updateScore(){
+  document.getElementById('scorebox').textContent = answered + ' / ' + total + ' answered · ' + correct + ' correct';
+  document.getElementById('progressFill').style.width = (answered/total*100) + '%';
+  document.getElementById('jump').textContent = answered + '/' + total;
+  if(answered===total){
+    const summary = document.getElementById('summary');
+    summary.classList.add('show');
+    document.getElementById('finalScore').textContent = correct + ' / ' + total;
+    document.getElementById('finalPct').textContent = Math.round(correct/total*100) + '% score';
+    summary.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  location.reload();
+});
+
+render();
+</script>
+</body>
+</html>
